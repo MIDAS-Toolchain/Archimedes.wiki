@@ -1,4 +1,7 @@
 ## Usage Guides
+
+[[Quick Start|Quick-Start]]
+
 ### Core
 [[Initialization|Usage-Initialization]]
 
