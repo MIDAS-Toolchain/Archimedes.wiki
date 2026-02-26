@@ -13,6 +13,10 @@
 
 [[Text|Usage-Text]]
 
+### UI
+
+[[AUF Widgets|Usage-AUF-Widgets]]
+
 ### Utils
 
 [[Image|Usage-Image]]
