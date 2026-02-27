@@ -514,9 +514,9 @@ Simple math without constants:
 (x,y):(calc(1280/2 - 100), calc(720/2 - 50))
 ```
 
-### Multi-line Calc
+### Multi-line
 
-Calc expressions can span multiple lines for readability:
+Any parenthesized property can span multiple lines. The parser joins lines automatically when parentheses are unbalanced:
 ```
 (x,y):(
     calc(
@@ -528,7 +528,13 @@ Calc expressions can span multiple lines for readability:
 )
 ```
 
-The parser joins lines automatically when parentheses are unbalanced.
+This also works for simple values:
+```
+(w,h):(
+    200,
+    250
+)
+```
 
 ### THIS and Deferred Resolution
 
@@ -750,6 +756,6 @@ my-game/
 - `app.active_widget` is cleared when widgets are freed; set it again after loading
 - On-press buttons (default) show a brief press animation before firing
 - On-release buttons stay pressed until the mouse/key is released
-- `calc()` expressions can span multiple lines — the parser joins lines until parentheses balance
+- Parenthesized properties like `(x,y)` and `(w,h)` can span multiple lines — the parser joins lines until parentheses balance
 - `THIS.w`/`THIS.h` in a `calc()` expression resolve after flex layout, so they reflect the final computed size
 - Invalid AUF syntax (bad key pairs, unbalanced parens, malformed calc) prints a descriptive error and crashes
