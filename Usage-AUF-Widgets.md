@@ -56,7 +56,7 @@ Frees all loaded widgets. Called automatically by `a_WidgetsInit()`.
 
 ```
 [WT_CONTAINER.main_menu]
-(x,y):(100,100)
+(x,y):(calc(SCREEN.w/2 - THIS.w/2), calc(SCREEN.h/2 - THIS.h/2))
 label:"Main Menu"
 toggle_label:0
 boxed:1
@@ -64,7 +64,6 @@ hidden:0
 padding:12
 flex:2
 spacing:20
-(w,h):(200,250)
 fg:[255,255,255,255]
 bg:[50,50,50,200]
 [[WT_BUTTON.play]]
@@ -156,6 +155,15 @@ label:"Play Game"
 (w,h):(200,100)
 (text_x,text_y):(3,3)
 ```
+
+Valid key pairs: `(x,y)`, `(w,h)`, `(text_x,text_y)`, `(row,col)`, `(grid_x,grid_y)`. Invalid key pairs produce an error and crash.
+
+**Coordinate pairs with calc():**
+```
+(x,y):(calc(SCREEN.w/2 - THIS.w/2), calc(SCREEN.h/2 - THIS.h/2))
+```
+
+See [Calc Expressions](#calc-expressions) for full details.
 
 **Color arrays (RGBA):**
 ```
@@ -356,8 +364,8 @@ These properties work on all widget types:
 
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
-| `x`, `y` | int | 0 | Position in pixels |
-| `w`, `h` | int | 0 | Size in pixels |
+| `x`, `y` | int or calc() | 0 | Position in pixels (supports `calc()` expressions) |
+| `w`, `h` | int or calc() | 0 | Size in pixels (supports `calc()` expressions) |
 | `label` | string | "" | Display text |
 | `toggle_label` | int | 0 | `1` = show label text |
 | `boxed` | int | 0 | `1` = draw background box |
@@ -435,6 +443,85 @@ spacing:5
 ```
 
 In grid mode, component `(x,y)` refers to (column, row) position in the grid, not pixel coordinates.
+
+## Calc Expressions
+
+Use `calc()` in coordinate pair values to compute positions and sizes dynamically instead of hardcoding pixel values.
+
+### Syntax
+
+```
+(x,y):(calc( expression ), calc( expression ))
+```
+
+Supports standard math operators with correct precedence: `+`, `-`, `*`, `/`, and parenthesized sub-expressions.
+
+### Constants
+
+| Constant | Description |
+|----------|-------------|
+| `SCREEN.w` | Screen width in pixels |
+| `SCREEN.h` | Screen height in pixels |
+| `THIS.w` | This widget's width (resolved after flex layout) |
+| `THIS.h` | This widget's height (resolved after flex layout) |
+| `THIS.x` | This widget's x position |
+| `THIS.y` | This widget's y position |
+
+### Examples
+
+Center a container on screen:
+```
+[WT_CONTAINER.main_menu]
+(x,y):(calc(SCREEN.w/2 - THIS.w/2), calc(SCREEN.h/2 - THIS.h/2))
+flex:2
+spacing:20
+```
+
+Place a widget at the right edge with a margin:
+```
+(x,y):(calc(SCREEN.w - THIS.w - 20), 10)
+```
+
+Simple math without constants:
+```
+(x,y):(calc(1280/2 - 100), calc(720/2 - 50))
+```
+
+### Multi-line Calc
+
+Calc expressions can span multiple lines for readability:
+```
+(x,y):(
+    calc( SCREEN.w/2 - THIS.w/2 ),
+    calc( SCREEN.h/2 - THIS.h/2 )
+)
+```
+
+The parser joins lines automatically when parentheses are unbalanced.
+
+### THIS and Deferred Resolution
+
+`THIS.w` and `THIS.h` reference the widget's own dimensions. For containers with `flex`, the dimensions are computed from child layout — so `THIS` is resolved **after** flex layout completes.
+
+For non-container widgets, `THIS.w`/`THIS.h` resolve from the explicit `(w,h)` defined in the .auf file.
+
+If `THIS.w` or `THIS.h` is used on a widget that has no dimensions (no flex, no explicit `(w,h)`), the parser prints an error and crashes:
+```
+AUF calc error: THIS.w used but widget 'broken' has no dimensions.
+  Either define (w,h) before (x,y), or use flex:1 for row / flex:2 for column.
+```
+
+### Error Handling
+
+The parser catches and crashes on these errors with a descriptive message:
+
+- **Unknown constant** — e.g. `calc(FOO + 1)` prints known constants list
+- **Expected a number** — e.g. `calc(+ 1)` where a value is missing
+- **Division by zero** — e.g. `calc(100 / 0)`
+- **Unbalanced parentheses** — a multi-line expression that never closes
+- **Missing `:` separator** — e.g. `(x,y)(100,200)` without the colon
+- **Missing `,` between keys or values** — e.g. `(xy):(100,200)` or `(x,y):(100 200)`
+- **Unknown key pair** — e.g. `(a,b):(1,2)` instead of valid pairs like `(x,y)` or `(w,h)`
 
 ## Keyboard Navigation
 
@@ -632,3 +719,6 @@ my-game/
 - `app.active_widget` is cleared when widgets are freed; set it again after loading
 - On-press buttons (default) show a brief press animation before firing
 - On-release buttons stay pressed until the mouse/key is released
+- `calc()` expressions can span multiple lines — the parser joins lines until parentheses balance
+- `THIS.w`/`THIS.h` in a `calc()` expression resolve after flex layout, so they reflect the final computed size
+- Invalid AUF syntax (bad key pairs, unbalanced parens, malformed calc) prints a descriptive error and crashes
