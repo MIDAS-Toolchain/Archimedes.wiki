@@ -56,7 +56,14 @@ Frees all loaded widgets. Called automatically by `a_WidgetsInit()`.
 
 ```
 [WT_CONTAINER.main_menu]
-(x,y):(calc(SCREEN.w/2 - THIS.w/2), calc(SCREEN.h/2 - THIS.h/2))
+(x,y):(
+    calc(
+    SCREEN.w/2 - THIS.w / 2
+    ),
+    calc(
+    SCREEN.h / 2 - THIS.h / 2
+    )
+)
 label:"Main Menu"
 toggle_label:0
 boxed:1
@@ -64,26 +71,46 @@ hidden:0
 padding:12
 flex:2
 spacing:20
-fg:[255,255,255,255]
-bg:[50,50,50,200]
+texture:1
+(w,h):(
+    200,
+    250
+)
+background:"resources/assets/UI/container/background.png"
+fg:[255,255,0,255]
+bg:[129,151,150,255]
 [[WT_BUTTON.play]]
 (x,y):(10,10)
 label:"Play"
 toggle_label:1
 boxed:1
 padding:5
+texture:1
 (w,h):(20,20)
-fg:[255,255,255,255]
-bg:[80,80,80,255]
+background:"resources/assets/UI/button/Blue_Button.png"
+pressed:"resources/assets/UI/button/Blue_Button_p.png"
+hovering:"resources/assets/UI/button/Blue_Button_h.png"
+disabled:"resources/assets/UI/button/Blue_Button_d.png"
+(text_x,text_y):(3,3)
+button_drop_offset:5
+fg:[0,0,0,255]
+bg:[164,221,219,0]
 [[WT_BUTTON.quit]]
 (x,y):(10,10)
 label:"Quit"
 toggle_label:1
 boxed:1
-padding:5
+padding:1
+texture:1
 (w,h):(20,20)
-fg:[255,255,255,255]
-bg:[80,80,80,255]
+background:"resources/assets/UI/button/Blue_Button.png"
+pressed:"resources/assets/UI/button/Blue_Button_p.png"
+hovering:"resources/assets/UI/button/Blue_Button_h.png"
+disabled:"resources/assets/UI/button/Blue_Button_d.png"
+(text_x,text_y):(3,3)
+button_drop_offset:5
+fg:[0,0,0,255]
+bg:[164,221,219,0]
 ```
 
 ### Game Code
@@ -492,8 +519,12 @@ Simple math without constants:
 Calc expressions can span multiple lines for readability:
 ```
 (x,y):(
-    calc( SCREEN.w/2 - THIS.w/2 ),
-    calc( SCREEN.h/2 - THIS.h/2 )
+    calc(
+    SCREEN.w/2 - THIS.w / 2
+    ),
+    calc(
+    SCREEN.h / 2 - THIS.h / 2
+    )
 )
 ```
 
