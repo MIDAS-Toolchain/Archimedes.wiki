@@ -493,6 +493,12 @@ Supports standard math operators with correct precedence: `+`, `-`, `*`, `/`, an
 | `THIS.h` | This widget's height (resolved after flex layout) |
 | `THIS.x` | This widget's x position |
 | `THIS.y` | This widget's y position |
+| `widget_name.w` | Another widget's width |
+| `widget_name.h` | Another widget's height |
+| `widget_name.x` | Another widget's x position |
+| `widget_name.y` | Another widget's y position |
+
+Widget references use the widget's name (not its type). The referenced widget must be defined earlier in the .auf file. Widget names must be unique across all types — duplicates produce an error and crash.
 
 ### Examples
 
@@ -502,6 +508,12 @@ Center a container on screen:
 (x,y):(calc(SCREEN.w/2 - THIS.w/2), calc(SCREEN.h/2 - THIS.h/2))
 flex:2
 spacing:20
+```
+
+Place a second container to the right of an existing one:
+```
+[WT_CONTAINER.sidebar]
+(x,y):(calc(main_menu.x + main_menu.w + 20), calc(main_menu.y))
 ```
 
 Place a widget at the right edge with a margin:
@@ -559,6 +571,9 @@ The parser catches and crashes on these errors with a descriptive message:
 - **Missing `:` separator** — e.g. `(x,y)(100,200)` without the colon
 - **Missing `,` between keys or values** — e.g. `(xy):(100,200)` or `(x,y):(100 200)`
 - **Unknown key pair** — e.g. `(a,b):(1,2)` instead of valid pairs like `(x,y)` or `(w,h)`
+- **Widget not found** — e.g. `calc(sidebar.w)` when `sidebar` hasn't been defined yet
+- **Unknown widget property** — e.g. `calc(main_menu.z)` instead of `.w`, `.h`, `.x`, `.y`
+- **Duplicate widget name** — two widgets with the same name, even across different types
 
 ## Keyboard Navigation
 
